@@ -23,8 +23,60 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <ctype.h>
+#include <errno.h>
+#include <limits.h>
+#include <stdbool.h>
 #include "utilities.h"
 #include "common.h"
+
+/**
+ *	@brief	Check that only whitespace is left in a parsed argument.
+ *
+ *	@param	rest	: The text after the parsed number.
+ *	@return		: `true` if `rest` is empty or whitespace, else `false`.
+ */
+static bool
+isOnlyWhitespace(const char *  rest)
+{
+	while (isspace((unsigned char) *rest))
+	{
+		rest++;
+	}
+
+	return (*rest == '\0');
+}
+
+/**
+ *	@brief	Parse a whole command-line argument as an `int`.
+ *
+ *		`parseIntChecked()` from the common routines reads the integer at
+ *		the start of its argument and ignores the rest. A command-line
+ *		value must be one integer, so here "2.5" and "10oops" are errors.
+ *		Surrounding whitespace is allowed.
+ *
+ *	@param	argument	: The argument.
+ *	@param	value		: Receives the value. Left unchanged on error.
+ *	@return			: `kCommonConstantReturnTypeSuccess` if successful, else `kCommonConstantReturnTypeError`.
+ */
+static CommonConstantReturnType
+parseCommandLineInt(const char *  argument, int *  value)
+{
+	char *  end     = NULL;
+	long    parsed  = 0;
+
+	errno   = 0;
+	parsed  = strtol(argument, &end, 10);
+
+	if ((end == argument) || (errno == ERANGE) || (parsed < INT_MIN) || (parsed > INT_MAX) || !isOnlyWhitespace(end))
+	{
+		return kCommonConstantReturnTypeError;
+	}
+
+	*value = (int) parsed;
+
+	return kCommonConstantReturnTypeSuccess;
+}
 
 static const uint8_t    kDefaultSourceCount     = 12;
 static const uint32_t   kDefaultMCPermutations  = 2000;
@@ -207,7 +259,7 @@ getCommandLineArguments(int argc, char *  argv[], CommandLineArguments *  argume
 	{
 		int sourceCount;
 
-		if (parseIntChecked(sourceCountArg, &sourceCount) != kCommonConstantReturnTypeSuccess)
+		if (parseCommandLineInt(sourceCountArg, &sourceCount) != kCommonConstantReturnTypeSuccess)
 		{
 			fprintf(stderr, "Error: The source count must be an integer.\n");
 			printUsage();
@@ -230,7 +282,7 @@ getCommandLineArguments(int argc, char *  argv[], CommandLineArguments *  argume
 	{
 		int mcPermutations;
 
-		if (parseIntChecked(mcPermutationsArg, &mcPermutations) != kCommonConstantReturnTypeSuccess)
+		if (parseCommandLineInt(mcPermutationsArg, &mcPermutations) != kCommonConstantReturnTypeSuccess)
 		{
 			fprintf(stderr, "Error: The MC permutation count must be an integer.\n");
 			printUsage();
@@ -253,7 +305,7 @@ getCommandLineArguments(int argc, char *  argv[], CommandLineArguments *  argume
 	{
 		int seed;
 
-		if (parseIntChecked(seedArg, &seed) != kCommonConstantReturnTypeSuccess)
+		if (parseCommandLineInt(seedArg, &seed) != kCommonConstantReturnTypeSuccess)
 		{
 			fprintf(stderr, "Error: The seed must be an integer.\n");
 			printUsage();
