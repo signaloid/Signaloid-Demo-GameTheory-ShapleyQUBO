@@ -32,7 +32,7 @@
  */
 typedef enum
 {
-	kOutputVariableIndexHamiltonianEnergy = 0,
+	kOutputVariableIndexHamiltonianEnergy,
 	kOutputVariableIndexGroundStateEnergy,
 	kOutputVariableIndexShapleyMC,
 	kOutputVariableIndexShapleyQUBO,
