@@ -1,0 +1,5 @@
+# Native Monte Carlo build and its output file
+demo-native-mc
+*.o
+*.d
+data.out
